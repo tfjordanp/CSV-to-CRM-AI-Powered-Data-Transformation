@@ -1,22 +1,32 @@
-import { createReadStream, createWriteStream } from 'node:fs';
-import { createInterface } from 'node:readline';
+import { parse as csvParse } from 'csv-parse/sync';
+import { stringify as csvStringify } from 'csv-stringify/sync';
+import { readFile, writeFile } from 'node:fs/promises';
 import type { CsvData, CsvRow } from './types.js';
 
 /**
  * Parse a CSV string into headers and rows.
- * Handles quoted fields with commas inside them.
+ * Uses the mature csv-parse library which handles:
+ * - Quoted fields with embedded commas, newlines, and escaped quotes
+ * - Different line endings (CRLF, LF)
+ * - BOM markers
+ * - Empty lines
  */
 export function parseCsv(content: string): CsvData {
-  const lines = content.split(/\r?\n/).filter(line => line.trim().length > 0);
-  if (lines.length === 0) {
+  const records = csvParse(content, {
+    skip_empty_lines: true,
+    relax_column_count: true,
+    bom: true,
+  }) as string[][];
+
+  if (records.length === 0) {
     return { headers: [], rows: [] };
   }
 
-  const headers = parseCsvLine(lines[0]);
+  const headers = records[0];
   const rows: CsvRow[] = [];
 
-  for (let i = 1; i < lines.length; i++) {
-    const values = parseCsvLine(lines[i]);
+  for (let i = 1; i < records.length; i++) {
+    const values = records[i];
     if (values.length === 0) continue;
 
     const row: CsvRow = {};
@@ -30,59 +40,21 @@ export function parseCsv(content: string): CsvData {
 }
 
 /**
- * Parse a single CSV line, handling quoted fields.
- */
-function parseCsvLine(line: string): string[] {
-  const result: string[] = [];
-  let current = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    const next = line[i + 1];
-
-    if (char === '"') {
-      if (inQuotes && next === '"') {
-        current += '"';
-        i++; // skip escaped quote
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (char === ',' && !inQuotes) {
-      result.push(current.trim());
-      current = '';
-    } else {
-      current += char;
-    }
-  }
-  result.push(current.trim());
-
-  return result;
-}
-
-/**
  * Convert rows back to CSV string.
+ * Uses the mature csv-stringify library.
  */
 export function toCsv(headers: string[], rows: CsvRow[]): string {
-  const escape = (val: string): string => {
-    if (val.includes(',') || val.includes('"') || val.includes('\n')) {
-      return `"${val.replace(/"/g, '""')}"`;
-    }
-    return val;
-  };
-
-  const lines = [headers.map(escape).join(',')];
-  for (const row of rows) {
-    lines.push(headers.map(h => escape(row[h] ?? '')).join(','));
-  }
-  return lines.join('\n');
+  const data = rows.map(row => headers.map(h => row[h] ?? ''));
+  return csvStringify([headers, ...data], {
+    header: false,
+  });
 }
 
 /**
  * Read a CSV file.
  */
 export async function readCsvFile(filePath: string): Promise<CsvData> {
-  const content = await readFileContent(filePath);
+  const content = await readFile(filePath, 'utf-8');
   return parseCsv(content);
 }
 
@@ -91,16 +63,7 @@ export async function readCsvFile(filePath: string): Promise<CsvData> {
  */
 export async function writeCsvFile(filePath: string, headers: string[], rows: CsvRow[]): Promise<void> {
   const content = toCsv(headers, rows);
-  const fs = await import('node:fs/promises');
-  await fs.writeFile(filePath, content, 'utf-8');
-}
-
-/**
- * Read file content as string.
- */
-async function readFileContent(filePath: string): Promise<string> {
-  const fs = await import('node:fs/promises');
-  return fs.readFile(filePath, 'utf-8');
+  await writeFile(filePath, content, 'utf-8');
 }
 
 /**
@@ -125,73 +88,4 @@ export function sampleRows(rows: CsvRow[], firstN: number, randomN: number): Csv
   }
 
   return samples;
-}
-
-/**
- * Stream-read a CSV, process each row with a function, and write to output.
- * More memory-efficient for large files.
- */
-export async function streamTransform(
-  inputPath: string,
-  outputPath: string,
-  headers: string[],
-  processRow: (row: CsvRow) => CsvRow | null
-): Promise<{ total: number; skipped: number }> {
-  const writeStream = createWriteStream(outputPath, 'utf-8');
-  const escape = (val: string): string => {
-    if (val.includes(',') || val.includes('"') || val.includes('\n')) {
-      return `"${val.replace(/"/g, '""')}"`;
-    }
-    return val;
-  };
-
-  // Write header
-  writeStream.write(headers.map(escape).join(',') + '\n');
-
-  const readStream = createReadStream(inputPath, 'utf-8');
-  const rl = createInterface({ input: readStream, crlfDelay: Infinity });
-
-  let isFirstLine = true;
-  let total = 0;
-  let skipped = 0;
-
-  for await (const line of rl) {
-    if (line.trim().length === 0) continue;
-
-    if (isFirstLine) {
-      isFirstLine = false;
-      continue; // skip header
-    }
-
-    const values = parseCsvLine(line);
-    const inputHeaders = await getHeaders(inputPath);
-
-    const row: CsvRow = {};
-    for (let j = 0; j < inputHeaders.length; j++) {
-      row[inputHeaders[j]] = values[j] ?? '';
-    }
-
-    const outputRow = processRow(row);
-    total++;
-
-    if (outputRow === null) {
-      skipped++;
-      continue;
-    }
-
-    writeStream.write(headers.map(h => escape(outputRow[h] ?? '')).join(',') + '\n');
-  }
-
-  writeStream.end();
-  return { total, skipped };
-}
-
-/**
- * Get headers from a CSV file (reads just the first line).
- */
-async function getHeaders(filePath: string): Promise<string[]> {
-  const fs = await import('node:fs/promises');
-  const content = await fs.readFile(filePath, 'utf-8');
-  const firstLine = content.split(/\r?\n/)[0];
-  return parseCsvLine(firstLine);
 }

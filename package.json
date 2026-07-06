@@ -6,7 +6,9 @@
     "test": "tsx src/test.ts"
   },
   "dependencies": {
-    "@oh-my-pi/pi-ai": "^16.3.11"
+    "@oh-my-pi/pi-ai": "^16.3.11",
+    "csv-parse": "^7.0.1",
+    "csv-stringify": "^6.8.1"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
