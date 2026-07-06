@@ -1,0 +1,5 @@
+created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source,possession_time,description
+2026-05-15 10:00:00,Alice Cooper,alice.c@example.com,+44,7700123456,PixelPerfect Ltd,London,,UK,,GOOD_LEAD_FOLLOW_UP,Wants branding package,,,
+2026-05-16 14:30:00,Bob Martin,bob.m@example.com,+44,7700789012,WebWise Agency,Manchester,,UK,,GOOD_LEAD_FOLLOW_UP,Looking for white-label solution,,,
+2026-05-17 09:00:00,Carol White,carol.w@example.com,+44,7700345678,DigitalFirst,Birmingham,,UK,,DID_NOT_CONNECT,,,,
+2026-05-18 11:15:00,David Green,david.g@example.com,+44,7700901234,SEO Masters,Edinburgh,,UK,,GOOD_LEAD_FOLLOW_UP,Requested case studies,,,

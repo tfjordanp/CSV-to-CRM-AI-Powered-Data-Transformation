@@ -1,0 +1,6 @@
+full_name,email,phone_number,company_name,job_title,city,state,country,lead_source,submitted_at,notes
+John Smith,john.smith@email.com,+1-555-0101,Acme Corp,Software Engineer,New York,New York,United States,Facebook Lead Ad,2026-05-10T14:30:00Z,Interested in enterprise plan
+Sarah Williams,sarah.w@email.com,+1-555-0102,TechStart Inc,CEO,San Francisco,California,United States,Facebook Lead Ad,2026-05-11T09:15:00Z,Call after 2pm
+Mike Johnson,mike.j@email.com,+1-555-0103,DataFlow Systems,CTO,Chicago,Illinois,United States,Facebook Lead Ad,2026-05-12T16:45:00Z,
+Emily Davis,emily.d@email.com,+1-555-0104,CloudNine Solutions,Product Manager,Seattle,Washington,United States,Facebook Lead Ad,2026-05-13T11:00:00Z,Need demo for team of 10
+Robert Brown,robert.b@email.com,+1-555-0105,GreenEnergy Corp,Director of Operations,Austin,Texas,United States,Facebook Lead Ad,2026-05-14T08:30:00Z,

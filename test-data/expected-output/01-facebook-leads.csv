@@ -1,0 +1,6 @@
+created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source,possession_time,description
+2026-05-10 14:30:00,John Smith,john.smith@email.com,+1,5550101,Acme Corp,New York,New York,United States,,GOOD_LEAD_FOLLOW_UP,Interested in enterprise plan,,,
+2026-05-11 09:15:00,Sarah Williams,sarah.w@email.com,+1,5550102,TechStart Inc,San Francisco,California,United States,,GOOD_LEAD_FOLLOW_UP,Call after 2pm,,,
+2026-05-12 16:45:00,Mike Johnson,mike.j@email.com,+1,5550103,DataFlow Systems,Chicago,Illinois,United States,,DID_NOT_CONNECT,,,,
+2026-05-13 11:00:00,Emily Davis,emily.d@email.com,+1,5550104,CloudNine Solutions,Seattle,Washington,United States,,GOOD_LEAD_FOLLOW_UP,Need demo for team of 10,,,
+2026-05-14 08:30:00,Robert Brown,robert.b@email.com,+1,5550105,GreenEnergy Corp,Austin,Texas,United States,,GOOD_LEAD_FOLLOW_UP,,,,

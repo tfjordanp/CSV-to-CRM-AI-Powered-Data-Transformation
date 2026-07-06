@@ -1,0 +1,11 @@
+Name,Email,Phone,Company,Notes
+Multiple Emails User,primary@test.com|secondary@test.com|third@test.com,+1-555-0101,MultiEmail Corp,Has multiple emails - use first, rest in notes
+No Email Contact,,+1-555-0102,NoEmail Inc,Should still work - has phone
+No Phone Contact,phone@missing.com,,MissingPhone LLC,Should still work - has email
+Multiple Phones User,multi.phone@test.com,+1-555-0103|+44-7700-111222|+91-9876543210,MultiPhone Ltd,Has multiple phones - use first, rest in notes
+Complete Record,john.doe@example.com,+1-555-0199,Complete Corp,Has everything
+Minimal Record,minimal@test.com,,,Only email - should still work
+Empty Record,,,,"No email, no phone - should be SKIPPED"
+Another Empty,,,,"Also no email or phone - should be SKIPPED"
+International Format,intl@test.com,+49-30-1234-5678,GermanGmbH,German phone format
+No Country Code,no.cc@test.com,9876543210,LocalBiz,Phone without country code

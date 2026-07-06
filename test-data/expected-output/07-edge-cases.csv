@@ -1,0 +1,7 @@
+created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source,possession_time,description
+2026-07-06 00:00:00,Multiple Emails User,primary@test.com,+1,5550101,MultiEmail Corp,,,,,GOOD_LEAD_FOLLOW_UP,Has multiple emails - use first, rest in notes; Additional emails: secondary@test.com, third@test.com,,,
+2026-07-06 00:00:00,No Email Contact,,+1,5550102,NoEmail Inc,,,,,GOOD_LEAD_FOLLOW_UP,Should still work - has phone,,,
+2026-07-06 00:00:00,No Phone Contact,phone@missing.com,,,,MissingPhone LLC,,,,,GOOD_LEAD_FOLLOW_UP,Should still work - has email,,,
+2026-07-06 00:00:00,Multiple Phones User,multi.phone@test.com,+1,5550103,MultiPhone Ltd,,,,,GOOD_LEAD_FOLLOW_UP,Has multiple phones - use first, rest in notes; Additional phones: +44-7700-111222, +91-9876543210,,,
+2026-07-06 00:00:00,Complete Record,john.doe@example.com,+1,5550199,Complete Corp,,,,,GOOD_LEAD_FOLLOW_UP,Has everything,,,
+2026-07-06 00:00:00,Minimal Record,minimal@test.com,,,,,,,,,GOOD_LEAD_FOLLOW_UP,Only email - should still work,,,

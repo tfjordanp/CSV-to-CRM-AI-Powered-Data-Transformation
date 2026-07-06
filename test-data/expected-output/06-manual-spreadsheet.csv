@@ -1,0 +1,6 @@
+created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source,possession_time,description
+2026-05-01 00:00:00,Arun Nair,arun.n@example.com,+91,9876543210,InfoTech Solutions,Chennai,Tamil Nadu,India,Ravi K,GOOD_LEAD_FOLLOW_UP,Interested in cloud migration,,,
+2026-05-02 00:00:00,Divya Menon,divya.m@example.com,+91,9876543211,HealthFirst Clinics,Hyderabad,Telangana,India,Ravi K,GOOD_LEAD_FOLLOW_UP,Need appointment scheduling module,,,
+2026-05-03 00:00:00,Karan Joshi,karan.j@example.com,+91,9876543212,EduLearn Academy,Pune,Maharashtra,India,Sneha R,GOOD_LEAD_FOLLOW_UP,Looking for LMS integration,,,
+2026-05-04 00:00:00,Meera Iyer,meera.i@example.com,+91,9876543213,GreenBuild Constructions,Mumbai,Maharashtra,India,Ravi K,GOOD_LEAD_FOLLOW_UP,Need project management tool,,,
+2026-05-05 00:00:00,Rohan Desai,rohan.d@example.com,+91,9876543214,FashionHub Retail,Delhi,Delhi,India,Sneha R,SALE_DONE,Won - implementation starting next month,,,

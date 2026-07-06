@@ -1,0 +1,6 @@
+Customer,Email ID,Phone Number,Organization,Designation,Location,Product Interest,Lead Score,Contact Date,Sales Rep,Notes
+Tom Hardy,tom.h@example.com,+1-312-555-0199,BigBox Retail,VP Sales,Chicago IL USA,CRM Software,85,2026-05-10,John D,Interested in demo - competitor using Salesforce
+Lisa Ray,lisa.r@example.com,+1-415-555-0200,StartupHub,Founder,San Francisco CA USA,Marketing Automation,92,2026-05-11,Sarah M,Budget approved - needs pricing
+James Wong,james.w@example.com,+61-2-5550-1234,AsiaTrade Co,Operations Director,Sydney NSW Australia,Analytics Platform,70,2026-05-12,John D,Decision maker is CFO
+Nina Patel,nina.p@example.com,+1-647-555-0300,MapleLeaf Inc,IT Manager,Toronto ON Canada,Cloud Storage,78,2026-05-13,Sarah M,Needs compliance documentation
+Omar Hassan,omar.h@example.com,+971-50-555-6789,GulfTech LLC,CEO,Dubai UAE,ERP System,95,2026-05-14,John D,Very interested - schedule demo ASAP

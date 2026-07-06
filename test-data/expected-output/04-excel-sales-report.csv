@@ -1,0 +1,6 @@
+created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source,possession_time,description
+2026-05-10 00:00:00,Tom Hardy,tom.h@example.com,+1,3125550199,BigBox Retail,Chicago,IL,USA,John D,GOOD_LEAD_FOLLOW_UP,Interested in demo - competitor using Salesforce,,,
+2026-05-11 00:00:00,Lisa Ray,lisa.r@example.com,+1,4155550200,StartupHub,San Francisco,CA,USA,Sarah M,GOOD_LEAD_FOLLOW_UP,Budget approved - needs pricing,,,
+2026-05-12 00:00:00,James Wong,james.w@example.com,+61,255501234,AsiaTrade Co,Sydney,NSW,Australia,John D,DID_NOT_CONNECT,Decision maker is CFO,,,
+2026-05-13 00:00:00,Nina Patel,nina.p@example.com,+1,6475550300,MapleLeaf Inc,Toronto,ON,Canada,Sarah M,GOOD_LEAD_FOLLOW_UP,Needs compliance documentation,,,
+2026-05-14 00:00:00,Omar Hassan,omar.h@example.com,+971,505556789,GulfTech LLC,Dubai,,UAE,John D,GOOD_LEAD_FOLLOW_UP,Very interested - schedule demo ASAP,,,

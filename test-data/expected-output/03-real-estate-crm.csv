@@ -1,0 +1,6 @@
+created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source,possession_time,description
+2026-05-20 00:00:00,Rajesh Kumar,rajesh.k@example.com,+91,9876543210,,Bangalore,Karnataka,India,Anita Sharma,GOOD_LEAD_FOLLOW_UP,Looking for 3BHK under 1.5Cr,leads_on_demand,,Looking for 3BHK under 1.5Cr
+2026-05-22 00:00:00,Priya Sharma,priya.s@example.com,+91,9876543211,,Bangalore,Karnataka,India,Rahul Verma,GOOD_LEAD_FOLLOW_UP,Interested in premium villa,meridian_tower,,Interested in premium villa
+2026-05-25 00:00:00,Amit Singh,amit.s@example.com,+91,9876543212,,Bangalore,Karnataka,India,Anita Sharma,DID_NOT_CONNECT,Investment purpose,,,Investment purpose
+2026-05-18 00:00:00,Sneha Patel,sneha.p@example.com,+91,9876543213,,Bangalore,Karnataka,India,Anita Sharma,GOOD_LEAD_FOLLOW_UP,Urgently need 2BHK ready to move,sarjapur_plots,,Urgently need 2BHK ready to move
+2026-05-15 00:00:00,Vikram Reddy,vikram.r@example.com,+91,9876543214,,Bangalore,Karnataka,India,Rahul Verma,SALE_DONE,Deal finalized - possession in June,,June 2026,Deal finalized - possession in June
