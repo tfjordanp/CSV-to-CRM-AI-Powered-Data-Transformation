@@ -1,53 +1,19 @@
-#!/usr/bin/env node
-
 import { readFileSync, existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createInterface } from 'node:readline';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { resolve } from 'node:path';
 
-import { discoverSchema, buildPrompt, parseLlmResponse } from './discover.js';
+import { discoverSchema } from './discover.js';
 import { compileFunctions, testFunctions } from './sandbox.js';
 import { transformRows } from './transform.js';
-import { readCsvFile, writeCsvFile, parseCsv, toCsv, sampleRows } from './csv-utils.js';
 import { CRM_COLUMNS } from './types.js';
-import type { CliArgs, CsvRow, ColumnFunctions } from './types.js';
+import type { CsvData, CsvRow, ColumnFunctions, PipelineConfig, PipelineResult } from './types.js';
 
 /**
- * Parse CLI arguments.
+ * Load API key from config, .env file, or environment variables.
  */
-function parseArgs(): CliArgs {
-  const args = process.argv.slice(2);
-  const result: CliArgs = { input: '' };
+function loadApiKey(apiKey?: string): string {
+  if (apiKey) return apiKey;
 
-  for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
-      case '--input':
-        result.input = args[++i] || '';
-        break;
-      case '--output':
-        result.output = args[++i] || '';
-        break;
-      case '--api-key':
-        result.apiKey = args[++i] || '';
-        break;
-      case '--dry-run':
-        result.dryRun = true;
-        break;
-    }
-  }
-
-  return result;
-}
-
-/**
- * Load API key from args, .env file, or environment.
- */
-function loadApiKey(cliKey?: string): string {
-  if (cliKey) return cliKey;
-
-  // Try .env file
+  // Try .env file in cwd
   const envPath = resolve(process.cwd(), '.env');
   if (existsSync(envPath)) {
     const envContent = readFileSync(envPath, 'utf-8');
@@ -61,132 +27,84 @@ function loadApiKey(cliKey?: string): string {
   }
 
   throw new Error(
-    'No API key found. Provide via --api-key, .env file, or environment variable.'
+    'No API key found. Provide via config.apiKey, .env file, or environment variable.'
   );
 }
 
 /**
  * Create an LLM prompt function using @oh-my-pi/pi-ai.
+ * The library auto-detects the provider from the API key format.
  */
 async function createLlmPrompt(apiKey: string): Promise<(prompt: string) => Promise<string>> {
-  // Dynamic import since pi-ai is ESM-only
   const piAi = await import('@oh-my-pi/pi-ai');
 
-  // The pi-ai library auto-detects the provider from the API key format
-  // and returns a driver object with a prompt method
-  const driver = piAi.driver({ apiKey });
+  // Use completeSimple for a simple prompt → response flow
+  // The library auto-detects provider from API key format
+  const { completeSimple } = piAi;
+  const { getBundledModel } = await import('@oh-my-pi/pi-catalog');
+
+  // Try to detect the model from the API key prefix
+  let modelId = 'deepseek-chat';
+  if (apiKey.startsWith('sk-ant-')) modelId = 'claude-sonnet-4-20250514';
+  else if (apiKey.startsWith('sk-') && !apiKey.startsWith('sk-ant-')) modelId = 'deepseek-chat';
+
+  const model = getBundledModel('deepseek', modelId);
 
   return async (prompt: string): Promise<string> => {
-    const response = await driver.prompt(prompt);
-    return response;
+    const result = await completeSimple(model, {
+      messages: [{ role: 'user', content: prompt, timestamp: Date.now() }],
+    }, { apiKey });
+
+    const text = result.content.find((c): c is { type: 'text'; text: string } => c.type === 'text');
+    return text?.text ?? '';
   };
 }
 
 /**
- * Print generated functions for inspection.
+ * Run the full CSV-to-CRM pipeline.
+ *
+ * Takes raw CSV data (headers + rows), discovers the schema mapping via LLM,
+ * compiles the mapping into JS functions, and transforms every row.
+ *
+ * @param csvData - The parsed CSV data (headers + rows)
+ * @param config  - Optional pipeline configuration
+ * @returns The transformed CRM rows, stats, and generated functions
  */
-function printFunctions(functions: ColumnFunctions): void {
-  console.log('\n=== Generated Column Functions ===\n');
-  for (const col of CRM_COLUMNS) {
-    console.log(`${col}:`);
-    console.log(`  ${functions[col]}`);
-    console.log();
-  }
-}
-
-/**
- * Main entry point.
- */
-async function main(): Promise<void> {
-  const args = parseArgs();
-
-  if (!args.input) {
-    console.error('Usage: tsx src/index.ts --input <csv> [--output <csv>] [--api-key <key>] [--dry-run]');
-    process.exit(1);
-  }
-
-  const inputPath = resolve(process.cwd(), args.input);
-  if (!existsSync(inputPath)) {
-    console.error(`Input file not found: ${inputPath}`);
-    process.exit(1);
-  }
-
-  const outputPath = args.output
-    ? resolve(process.cwd(), args.output)
-    : inputPath.replace(/\.csv$/i, '-crm.csv');
-
-  console.log(`Input:  ${inputPath}`);
-  console.log(`Output: ${outputPath}`);
-  console.log();
-
-  // Step 1: Read CSV
-  console.log('Reading CSV...');
-  const csvData = await readCsvFile(inputPath);
-  console.log(`  ${csvData.rows.length} rows, ${csvData.headers.length} columns`);
-  console.log(`  Headers: [${csvData.headers.join(', ')}]`);
-  console.log();
-
-  // Step 2: Load API key and create LLM driver
-  console.log('Initializing LLM...');
-  const apiKey = loadApiKey(args.apiKey);
+export async function runPipeline(
+  csvData: CsvData,
+  config: PipelineConfig = {}
+): Promise<PipelineResult> {
+  const apiKey = loadApiKey(config.apiKey);
   const llmPrompt = await createLlmPrompt(apiKey);
-  console.log('  LLM driver ready');
-  console.log();
 
-  // Step 3: Schema discovery
-  console.log('Discovering schema...');
-  const functions = await discoverSchema(csvData, llmPrompt);
-  console.log('  Schema discovered successfully');
-  console.log();
+  // Step 1: Schema discovery — LLM generates JS functions for each CRM column
+  const functions = await discoverSchema(csvData, llmPrompt, config.sampleFirstN, config.sampleRandomN);
 
-  // Print generated functions
-  printFunctions(functions);
-
-  // Step 4: Compile and test functions
-  console.log('Compiling functions...');
+  // Step 2: Compile the JS function strings into runnable functions
   const compiledFns = compileFunctions(functions);
 
-  // Test on first row
+  // Step 3: Test the functions on the first row to catch errors early
   if (csvData.rows.length > 0) {
     const testResults = testFunctions(compiledFns, csvData.rows[0]);
     const failed = testResults.filter(r => !r.success);
     if (failed.length > 0) {
-      console.error(`  ${failed.length} column functions failed test:`);
-      for (const f of failed) {
-        console.error(`    - ${f.column}: ${f.error}`);
-      }
-      process.exit(1);
+      throw new Error(
+        `${failed.length} column functions failed test:\n` +
+        failed.map(f => `  - ${f.column}: ${f.error}`).join('\n')
+      );
     }
-    console.log('  All functions passed test on sample row');
-  }
-  console.log();
-
-  // Step 5: Dry run or transform
-  if (args.dryRun) {
-    console.log('=== DRY RUN COMPLETE ===');
-    console.log('No output file written. Use --output to specify output path.');
-    return;
   }
 
-  console.log('Transforming rows...');
+  // Step 4: Transform all rows
   const { outputRows, stats } = transformRows(csvData.rows, compiledFns);
-  console.log();
 
-  // Step 6: Write output
-  console.log('Writing output...');
-  await writeCsvFile(outputPath, CRM_COLUMNS, outputRows);
-  console.log();
-
-  // Summary
-  console.log('=== SUMMARY ===');
-  console.log(`  Total rows:    ${stats.total}`);
-  console.log(`  Transformed:   ${stats.total - stats.skipped}`);
-  console.log(`  Skipped:       ${stats.skipped}`);
-  console.log(`  Time:          ${stats.elapsedMs}ms`);
-  console.log(`  Output:        ${outputPath}`);
+  return {
+    rows: outputRows,
+    stats,
+    functions,
+  };
 }
 
-main().catch(err => {
-  console.error('Error:', err.message);
-  process.exit(1);
-});
+export { CRM_COLUMNS } from './types.js';
+export type { CsvData, CsvRow, ColumnFunctions, PipelineConfig, PipelineResult, TransformStats } from './types.js';
+export { parseCsv, toCsv } from './csv-utils.js';

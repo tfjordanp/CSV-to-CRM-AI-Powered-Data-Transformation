@@ -1,15 +1,9 @@
 {
   "type": "module",
+  "main": "src/index.ts",
   "scripts": {
-    "convert": "tsx src/index.ts",
-    "test:01": "tsx src/index.ts --input test-data/input/01-facebook-leads.csv --output test-output/01-facebook-leads.csv",
-    "test:02": "tsx src/index.ts --input test-data/input/02-google-ads.csv --output test-output/02-google-ads.csv",
-    "test:03": "tsx src/index.ts --input test-data/input/03-real-estate-crm.csv --output test-output/03-real-estate-crm.csv",
-    "test:04": "tsx src/index.ts --input test-data/input/04-excel-sales-report.csv --output test-output/04-excel-sales-report.csv",
-    "test:05": "tsx src/index.ts --input test-data/input/05-marketing-agency.csv --output test-output/05-marketing-agency.csv",
-    "test:06": "tsx src/index.ts --input test-data/input/06-manual-spreadsheet.csv --output test-output/06-manual-spreadsheet.csv",
-    "test:07": "tsx src/index.ts --input test-data/input/07-edge-cases.csv --output test-output/07-edge-cases.csv",
-    "test:all": "tsx src/index.ts --input test-data/input/01-facebook-leads.csv --output test-output/01-facebook-leads.csv && tsx src/index.ts --input test-data/input/02-google-ads.csv --output test-output/02-google-ads.csv && tsx src/index.ts --input test-data/input/03-real-estate-crm.csv --output test-output/03-real-estate-crm.csv && tsx src/index.ts --input test-data/input/04-excel-sales-report.csv --output test-output/04-excel-sales-report.csv && tsx src/index.ts --input test-data/input/05-marketing-agency.csv --output test-output/05-marketing-agency.csv && tsx src/index.ts --input test-data/input/06-manual-spreadsheet.csv --output test-output/06-manual-spreadsheet.csv && tsx src/index.ts --input test-data/input/07-edge-cases.csv --output test-output/07-edge-cases.csv"
+    "build": "tsc",
+    "test": "tsx src/test.ts"
   },
   "dependencies": {
     "@oh-my-pi/pi-ai": "^16.3.11"

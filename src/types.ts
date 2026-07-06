@@ -50,19 +50,31 @@ export interface CsvData {
   rows: CsvRow[];
 }
 
-/** CLI arguments */
-export interface CliArgs {
-  input: string;
-  output?: string;
-  apiKey?: string;
-  dryRun?: boolean;
-}
-
 /** Transformation result stats */
 export interface TransformStats {
   total: number;
   skipped: number;
   elapsedMs: number;
+}
+
+/** Pipeline configuration */
+export interface PipelineConfig {
+  /** API key for the LLM provider. If omitted, reads from .env or environment variables. */
+  apiKey?: string;
+  /** Number of initial rows to sample for schema discovery (default: 5) */
+  sampleFirstN?: number;
+  /** Number of random rows to sample for schema discovery (default: 10) */
+  sampleRandomN?: number;
+}
+
+/** Pipeline result */
+export interface PipelineResult {
+  /** The transformed CRM rows */
+  rows: CsvRow[];
+  /** Transformation statistics */
+  stats: TransformStats;
+  /** The generated column functions (useful for inspection) */
+  functions: ColumnFunctions;
 }
 
 /** Allowed CRM status values */
