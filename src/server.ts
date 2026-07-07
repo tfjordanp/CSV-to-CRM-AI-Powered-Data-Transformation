@@ -13,6 +13,8 @@
  * The app is exported for testing. When run directly, it starts listening.
  */
 
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import multer from 'multer';
 import { runPipeline } from './index.js';
@@ -27,6 +29,14 @@ const PORT = parseInt(process.env.PORT || '3000', 10);
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.text({ limit: '10mb', type: 'text/plain' }));
+
+// ─── Serve frontend build (production) ───────────────────────────
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const frontendDist = path.resolve(__dirname, '..', 'frontend', 'dist');
+
+app.use(express.static(frontendDist));
 
 // ─── Multer: file uploads ────────────────────────────────────────
 
@@ -212,6 +222,16 @@ app.post('/transform/json-file', jsonUpload.single('file'), async (req, res) => 
     console.error('Transform JSON file error:', err);
     res.status(500).json({ error: err.message || 'Internal server error' });
   }
+});
+
+// ─── SPA fallback: serve index.html for any unmatched GET route ──
+
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/transform') && req.path !== '/health') {
+    res.sendFile(path.join(frontendDist, 'index.html'));
+    return;
+  }
+  next();
 });
 
 // ─── Error handling middleware ───────────────────────────────────

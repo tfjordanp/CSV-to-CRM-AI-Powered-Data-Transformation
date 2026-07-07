@@ -4,3 +4,4 @@ CSV-to-CRM server listening on http://localhost:3000
   POST /transform/json         — send JSON array in body
   POST /transform/json-file    — upload a JSON file
   GET  /health                 — health check
+^C
