@@ -1,6 +1,0 @@
-created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source,possession_time,description
-2026-05-08 00:00:00,Emma Wilson,emma.w@agency.com,+1,2135550145,Wilson & Co,,,,,GOOD_LEAD_FOLLOW_UP,Needs website redesign for firm,,,
-2026-05-09 00:00:00,Lucas Brown,lucas.b@agency.com,+1,3055550167,Brown Dental,,,,,GOOD_LEAD_FOLLOW_UP,Interested in SEO services,,,
-2026-05-10 00:00:00,Sophia Garcia,sophia.g@agency.com,+1,7135550189,Garcia Realty,,,,,GOOD_LEAD_FOLLOW_UP,Need social media management,,,
-2026-05-11 00:00:00,Ethan Martinez,ethan.m@agency.com,+1,2065550123,Martinez Law,,,,,DID_NOT_CONNECT,Looking for PPC management,,,
-2026-05-12 00:00:00,Olivia Taylor,olivia.t@agency.com,+1,4045550156,Taylor Fitness,,,,,GOOD_LEAD_FOLLOW_UP,Wants full marketing package,,,

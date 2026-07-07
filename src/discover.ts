@@ -96,13 +96,14 @@ export function parseLlmResponse(response: string): ColumnFunctions {
 
 /**
  * Run schema discovery: build prompt, call LLM, parse response.
+ * Returns both the generated functions and the prompt that was sent.
  */
 export async function discoverSchema(
   csvData: CsvData,
   llmPrompt: (prompt: string) => Promise<string>,
   sampleFirstN = 5,
   sampleRandomN = 10
-): Promise<ColumnFunctions> {
+): Promise<{ functions: ColumnFunctions; prompt: string }> {
   const { headers, rows } = csvData;
 
   // Sample rows: first N + random N from the rest
@@ -110,5 +111,6 @@ export async function discoverSchema(
 
   const prompt = buildPrompt(headers, samples);
   const response = await llmPrompt(prompt);
-  return parseLlmResponse(response);
+  const functions = parseLlmResponse(response);
+  return { functions, prompt };
 }

@@ -6,6 +6,7 @@ import { compileFunctions, testFunctions } from './sandbox.js';
 import { transformRows } from './transform.js';
 import { CRM_COLUMNS } from './types.js';
 import type { CsvData, CsvRow, ColumnFunctions, PipelineConfig, PipelineResult } from './types.js';
+import { createLlmPrompt } from './deepseek.js';
 
 /**
  * Load API key from config, .env file, or environment variables.
@@ -32,35 +33,6 @@ function loadApiKey(apiKey?: string): string {
 }
 
 /**
- * Create an LLM prompt function using @oh-my-pi/pi-ai.
- * The library auto-detects the provider from the API key format.
- */
-async function createLlmPrompt(apiKey: string): Promise<(prompt: string) => Promise<string>> {
-  const piAi = await import('@oh-my-pi/pi-ai');
-
-  // Use completeSimple for a simple prompt → response flow
-  // The library auto-detects provider from API key format
-  const { completeSimple } = piAi;
-  const { getBundledModel } = await import('@oh-my-pi/pi-catalog');
-
-  // Try to detect the model from the API key prefix
-  let modelId = 'deepseek-chat';
-  if (apiKey.startsWith('sk-ant-')) modelId = 'claude-sonnet-4-20250514';
-  else if (apiKey.startsWith('sk-') && !apiKey.startsWith('sk-ant-')) modelId = 'deepseek-chat';
-
-  const model = getBundledModel('deepseek', modelId);
-
-  return async (prompt: string): Promise<string> => {
-    const result = await completeSimple(model, {
-      messages: [{ role: 'user', content: prompt, timestamp: Date.now() }],
-    }, { apiKey });
-
-    const text = result.content.find((c): c is { type: 'text'; text: string } => c.type === 'text');
-    return text?.text ?? '';
-  };
-}
-
-/**
  * Run the full CSV-to-CRM pipeline.
  *
  * Takes raw CSV data (headers + rows), discovers the schema mapping via LLM,
@@ -78,7 +50,7 @@ export async function runPipeline(
   const llmPrompt = await createLlmPrompt(apiKey);
 
   // Step 1: Schema discovery — LLM generates JS functions for each CRM column
-  const functions = await discoverSchema(csvData, llmPrompt, config.sampleFirstN, config.sampleRandomN);
+  const { functions, prompt } = await discoverSchema(csvData, llmPrompt, config.sampleFirstN, config.sampleRandomN);
 
   // Step 2: Compile the JS function strings into runnable functions
   const compiledFns = compileFunctions(functions);
@@ -102,6 +74,7 @@ export async function runPipeline(
     rows: outputRows,
     stats,
     functions,
+    prompt,
   };
 }
 

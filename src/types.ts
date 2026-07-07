@@ -75,6 +75,8 @@ export interface PipelineResult {
   stats: TransformStats;
   /** The generated column functions (useful for inspection) */
   functions: ColumnFunctions;
+  /** The prompt that was sent to the LLM for schema discovery */
+  prompt: string;
 }
 
 /** Allowed CRM status values */

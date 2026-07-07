@@ -36,6 +36,7 @@ Options:
   --output <file>       Write transformed CSV to file (default: stdout)
   --show-functions      Print the generated column functions
   --show-sample         Print the sampled rows used for schema discovery
+  --show-prompt         Print the prompt sent to the LLM
   --help                Show this help message
 
 Examples:
@@ -56,6 +57,7 @@ function parseArgs(): {
   outputFile?: string;
   showFunctions: boolean;
   showSample: boolean;
+  showPrompt: boolean;
 } {
   const args = process.argv.slice(2);
 
@@ -71,6 +73,7 @@ function parseArgs(): {
   let outputFile: string | undefined;
   let showFunctions = false;
   let showSample = false;
+  let showPrompt = false;
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -86,6 +89,8 @@ function parseArgs(): {
       showFunctions = true;
     } else if (arg === '--show-sample') {
       showSample = true;
+    } else if (arg === '--show-prompt') {
+      showPrompt = true;
     } else if (!arg.startsWith('--')) {
       inputFile = arg;
     }
@@ -97,7 +102,7 @@ function parseArgs(): {
     process.exit(1);
   }
 
-  return { inputFile, sampleFirstN, sampleRandomN, apiKey, outputFile, showFunctions, showSample };
+  return { inputFile, sampleFirstN, sampleRandomN, apiKey, outputFile, showFunctions, showSample, showPrompt };
 }
 
 /**
@@ -147,6 +152,12 @@ async function main(): Promise<void> {
 
   const discoveryTime = Date.now() - startTime;
   progress(`Schema discovery completed in ${discoveryTime}ms`);
+
+  // Show the prompt if requested
+  if (opts.showPrompt) {
+    section('LLM Prompt');
+    process.stderr.write(result.prompt + '\n');
+  }
 
   // Step 3: Show generated functions if requested
   if (opts.showFunctions) {
