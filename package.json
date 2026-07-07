@@ -15,7 +15,10 @@
     "cli:marketing": "npx tsx src/cli.ts test-data/input/05-marketing-agency.csv --show-sample --show-functions --show-prompt",
     "cli:manual": "npx tsx src/cli.ts test-data/input/06-manual-spreadsheet.csv --show-sample --show-functions --show-prompt",
     "cli:edge": "npx tsx src/cli.ts test-data/input/07-edge-cases.csv --show-sample --show-functions --show-prompt",
-    "cli:all": "npx tsx src/cli.ts test-data/input/01-facebook-leads.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/02-google-ads.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/03-real-estate-crm.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/04-excel-sales-report.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/05-marketing-agency.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/06-manual-spreadsheet.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/07-edge-cases.csv --show-sample --show-functions --show-prompt"
+    "cli:all": "npx tsx src/cli.ts test-data/input/01-facebook-leads.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/02-google-ads.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/03-real-estate-crm.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/04-excel-sales-report.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/05-marketing-agency.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/06-manual-spreadsheet.csv --show-sample --show-functions --show-prompt && npx tsx src/cli.ts test-data/input/07-edge-cases.csv --show-sample --show-functions --show-prompt",
+    "frontend:dev": "cd frontend && npx vite",
+    "frontend:build": "cd frontend && npx vite build",
+    "frontend:preview": "cd frontend && npx vite preview"
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^3.0.5",
