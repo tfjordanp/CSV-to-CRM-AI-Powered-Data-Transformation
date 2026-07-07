@@ -1,75 +1,56 @@
-# React + TypeScript + Vite
+# CSV → CRM Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interactive web UI for the CSV-to-CRM transformation pipeline. Built with React, Mantine, Vite, and TanStack Table.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Drag-and-drop CSV upload** with file type validation
+- **Virtualized table preview** — handles 100k+ rows with smooth scrolling
+- **4-step workflow** — Upload → Preview → Processing → Result
+- **Dark mode toggle** with system preference detection
+- **Fully responsive** — adapts from 320px phones to ultrawide monitors
+- **Real-time progress** during AI transformation
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- [React 19](https://react.dev/)
+- [Mantine 9](https://mantine.dev/) — UI component library
+- [Vite 8](https://vitejs.dev/) — Build tool
+- [TanStack Table 8](https://tanstack.com/table) — Headless table with virtualization
+- [TanStack Virtual 3](https://tanstack.com/virtual) — Row virtualization
+- [PapaParse](https://www.papaparse.com/) — CSV parsing
+- [react-dropzone](https://react-dropzone.js.org/) — File upload
+- [Tabler Icons](https://tabler-icons.io/) — Icon set
 
-## Expanding the ESLint configuration
+## Development
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+```bash
+# Install dependencies
+npm install
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+# Start dev server (port 5173)
+npm run dev
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Build for production
+npm run build
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+# Preview production build
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Environment
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `VITE_API_BASE` | `http://localhost:3000` | Backend API URL |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Copy `frontend/.env.example` to `frontend/.env` to customize.
 
-```
+## Responsive Breakpoints
+
+| Range | Behavior |
+|-------|----------|
+| ≤480px | Compact layout, stacked cards, full-width buttons, cell wrapping |
+| 481–640px | Reduced padding, smaller table heights |
+| 641–1439px | Standard desktop layout |
+| ≥1440px | Scaled-up UI with wider columns, larger fonts, more spacing |
