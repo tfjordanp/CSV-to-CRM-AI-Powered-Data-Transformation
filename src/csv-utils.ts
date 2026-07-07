@@ -67,6 +67,33 @@ export async function writeCsvFile(filePath: string, headers: string[], rows: Cs
 }
 
 /**
+ * Parse a JSON array of flat objects into CsvData (headers + rows).
+ * All unique keys across all objects become headers.
+ * Missing keys become empty strings.
+ */
+export function parseJson(data: Record<string, any>[]): CsvData {
+  // Collect all unique keys in insertion order
+  const headerSet = new Set<string>();
+  for (const obj of data) {
+    for (const key of Object.keys(obj)) {
+      headerSet.add(key);
+    }
+  }
+  const headers = [...headerSet];
+
+  const rows: CsvRow[] = data.map(obj => {
+    const row: CsvRow = {};
+    for (const h of headers) {
+      const val = obj[h];
+      row[h] = val == null ? '' : String(val);
+    }
+    return row;
+  });
+
+  return { headers, rows };
+}
+
+/**
  * Sample rows: first N rows + random rows from the rest.
  */
 export function sampleRows(rows: CsvRow[], firstN: number, randomN: number): CsvRow[] {

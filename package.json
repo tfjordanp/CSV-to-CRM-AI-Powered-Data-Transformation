@@ -4,6 +4,8 @@
   "scripts": {
     "build": "tsc",
     "test": "mocha",
+    "start": "npx tsx src/server.ts",
+    "server": "npx tsx src/server.ts",
     "cli": "npx tsx src/cli.ts",
     "cli:help": "npx tsx src/cli.ts --help",
     "cli:facebook": "npx tsx src/cli.ts test-data/input/01-facebook-leads.csv --show-sample --show-functions --show-prompt",
@@ -19,14 +21,20 @@
     "@ai-sdk/deepseek": "^3.0.5",
     "ai": "^7.0.16",
     "csv-parse": "^7.0.1",
-    "csv-stringify": "^6.8.1"
+    "csv-stringify": "^6.8.1",
+    "express": "^5.2.1",
+    "multer": "^2.2.0"
   },
   "devDependencies": {
     "@types/chai": "^5.2.3",
+    "@types/express": "^5.0.6",
     "@types/mocha": "^10.0.10",
+    "@types/multer": "^2.2.0",
     "@types/node": "^20.19.43",
+    "@types/supertest": "^7.2.0",
     "chai": "^6.2.2",
     "mocha": "^11.7.6",
+    "supertest": "^7.2.2",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"
   }

@@ -65,6 +65,11 @@ export interface PipelineConfig {
   sampleFirstN?: number;
   /** Number of random rows to sample for schema discovery (default: 10) */
   sampleRandomN?: number;
+  /**
+   * Override the LLM prompt function (for testing).
+   * When provided, apiKey is not required and this function is used directly.
+   */
+  llmPrompt?: (prompt: string) => Promise<string>;
 }
 
 /** Pipeline result */

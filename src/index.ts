@@ -46,8 +46,8 @@ export async function runPipeline(
   csvData: CsvData,
   config: PipelineConfig = {}
 ): Promise<PipelineResult> {
-  const apiKey = loadApiKey(config.apiKey);
-  const llmPrompt = await createLlmPrompt(apiKey);
+  const llmPrompt: (prompt: string) => Promise<string> =
+    config.llmPrompt ?? await createLlmPrompt(loadApiKey(config.apiKey));
 
   // Step 1: Schema discovery — LLM generates JS functions for each CRM column
   const { functions, prompt } = await discoverSchema(csvData, llmPrompt, config.sampleFirstN, config.sampleRandomN);
