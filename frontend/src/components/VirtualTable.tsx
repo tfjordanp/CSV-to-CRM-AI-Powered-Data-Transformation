@@ -25,6 +25,7 @@ export default function VirtualTable({
 }: VirtualTableProps) {
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const theme = useMantineTheme();
+  const isLargeScreen = useMediaQuery('(min-width: 1440px)');
   const isSmallScreen = useMediaQuery('(max-width: 640px)');
   const isTinyScreen = useMediaQuery('(max-width: 480px)');
 
@@ -34,8 +35,9 @@ export default function VirtualTable({
   const columnSize = useMemo(() => {
     if (isTinyScreen) return 140;
     if (isSmallScreen) return 180;
+    if (isLargeScreen) return 260;
     return 200;
-  }, [isSmallScreen, isTinyScreen]);
+  }, [isSmallScreen, isTinyScreen, isLargeScreen]);
 
   const columns = useMemo(
     () =>
@@ -45,10 +47,10 @@ export default function VirtualTable({
           header,
           cell: (info) => info.getValue(),
           size: columnSize,
-          minSize: isTinyScreen ? 100 : 120,
+          minSize: isTinyScreen ? 100 : isLargeScreen ? 160 : 120,
         }),
       ),
-    [headers, columnSize, isTinyScreen],
+    [headers, columnSize, isTinyScreen, isLargeScreen],
   );
 
   const table = useReactTable({
@@ -62,8 +64,12 @@ export default function VirtualTable({
   const rowVirtualizer = useVirtualizer({
     count: tableRows.length,
     getScrollElement: () => tableContainerRef.current,
-    estimateSize: () => (isTinyScreen ? 48 : 40),
-    overscan: isSmallScreen ? 5 : 10,
+    estimateSize: () => {
+      if (isTinyScreen) return 48;
+      if (isLargeScreen) return 52;
+      return 40;
+    },
+    overscan: isSmallScreen ? 5 : isLargeScreen ? 20 : 10,
   });
 
   const totalSize = rowVirtualizer.getTotalSize();
@@ -79,7 +85,7 @@ export default function VirtualTable({
   return (
     <Box>
       {caption && (
-        <Text size="sm" c="dimmed" mb="xs">
+        <Text size={isLargeScreen ? 'md' : 'sm'} c="dimmed" mb="xs">
           {caption}
         </Text>
       )}
@@ -91,7 +97,6 @@ export default function VirtualTable({
           overflow: 'auto',
           border: '1px solid var(--mantine-color-default-border)',
           borderRadius: 'var(--mantine-radius-md)',
-          // On small screens, ensure the container fills available width
           width: '100%',
         }}
       >
@@ -122,9 +127,9 @@ export default function VirtualTable({
                   <th
                     key={header.id}
                     style={{
-                      padding: isTinyScreen ? '8px 8px' : '10px 12px',
+                      padding: isTinyScreen ? '8px 8px' : isLargeScreen ? '14px 16px' : '10px 12px',
                       fontWeight: 600,
-                      fontSize: isTinyScreen ? '11px' : '13px',
+                      fontSize: isTinyScreen ? '11px' : isLargeScreen ? '15px' : '13px',
                       textTransform: 'uppercase',
                       letterSpacing: '0.5px',
                       borderBottom: '2px solid var(--mantine-color-default-border)',
@@ -166,9 +171,9 @@ export default function VirtualTable({
                       key={cell.id}
                       className="table-cell"
                       style={{
-                        padding: isTinyScreen ? '6px 8px' : '8px 12px',
-                        fontSize: isTinyScreen ? '12px' : '14px',
-                        maxWidth: isTinyScreen ? 200 : 300,
+                        padding: isTinyScreen ? '6px 8px' : isLargeScreen ? '12px 16px' : '8px 12px',
+                        fontSize: isTinyScreen ? '12px' : isLargeScreen ? '15px' : '14px',
+                        maxWidth: isTinyScreen ? 200 : isLargeScreen ? 400 : 300,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: isTinyScreen ? 'normal' : 'nowrap',
@@ -192,7 +197,7 @@ export default function VirtualTable({
           </tbody>
         </Table>
       </Box>
-      <Text size="xs" c="dimmed" ta="right" mt={4}>
+      <Text size={isLargeScreen ? 'sm' : 'xs'} c="dimmed" ta="right" mt={4}>
         {rows.length.toLocaleString()} rows · {headers.length} columns
       </Text>
     </Box>

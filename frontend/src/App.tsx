@@ -28,6 +28,7 @@ export default function App() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
   const theme = useMantineTheme();
   const isDark = colorScheme === 'dark';
+  const isLargeScreen = useMediaQuery('(min-width: 1440px)');
   const isSmallScreen = useMediaQuery('(max-width: 640px)');
   const isTinyScreen = useMediaQuery('(max-width: 480px)');
 
@@ -147,8 +148,8 @@ export default function App() {
 
   return (
     <AppShell
-      header={{ height: isTinyScreen ? 50 : 60 }}
-      padding={isTinyScreen ? 'xs' : isSmallScreen ? 'sm' : 'md'}
+      header={{ height: isTinyScreen ? 50 : isLargeScreen ? 72 : 60 }}
+      padding={isTinyScreen ? 'xs' : isSmallScreen ? 'sm' : isLargeScreen ? 'xl' : 'md'}
       styles={{
         main: {
           backgroundColor: 'var(--mantine-color-body)',
@@ -156,43 +157,47 @@ export default function App() {
       }}
     >
       <AppShell.Header>
-        <Group h="100%" px={isTinyScreen ? 'xs' : 'md'} justify="space-between" wrap="nowrap">
-          <Group gap={isTinyScreen ? 4 : 'xs'} wrap="nowrap">
+        <Group h="100%" px={isTinyScreen ? 'xs' : isLargeScreen ? 'xl' : 'md'} justify="space-between" wrap="nowrap">
+          <Group gap={isTinyScreen ? 4 : isLargeScreen ? 'md' : 'xs'} wrap="nowrap">
             <Title
-              order={isTinyScreen ? 5 : 4}
+              order={isTinyScreen ? 5 : isLargeScreen ? 3 : 4}
               style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}
             >
               CSV → CRM
             </Title>
             {!isTinyScreen && (
-              <Text size="xs" c="dimmed" visibleFrom="sm">
+              <Text size={isLargeScreen ? 'md' : 'xs'} c="dimmed" visibleFrom="sm">
                 AI-Powered Data Transformation
               </Text>
             )}
           </Group>
-          <Group gap={isTinyScreen ? 2 : 'xs'} wrap="nowrap">
+          <Group gap={isTinyScreen ? 2 : isLargeScreen ? 'sm' : 'xs'} wrap="nowrap">
             {step !== 'upload' && (
-              <ActionIcon variant="subtle" onClick={handleReset} title="Start over" size={isTinyScreen ? 'sm' : 'md'}>
-                <IconRefresh size={isTinyScreen ? 16 : 18} />
+              <ActionIcon variant="subtle" onClick={handleReset} title="Start over" size={isTinyScreen ? 'sm' : isLargeScreen ? 'lg' : 'md'}>
+                <IconRefresh size={isTinyScreen ? 16 : isLargeScreen ? 22 : 18} />
               </ActionIcon>
             )}
-            <ActionIcon variant="subtle" onClick={() => toggleColorScheme()} title="Toggle theme" size={isTinyScreen ? 'sm' : 'md'}>
-              {isDark ? <IconSun size={isTinyScreen ? 16 : 18} /> : <IconMoon size={isTinyScreen ? 16 : 18} />}
+            <ActionIcon variant="subtle" onClick={() => toggleColorScheme()} title="Toggle theme" size={isTinyScreen ? 'sm' : isLargeScreen ? 'lg' : 'md'}>
+              {isDark ? <IconSun size={isTinyScreen ? 16 : isLargeScreen ? 22 : 18} /> : <IconMoon size={isTinyScreen ? 16 : isLargeScreen ? 22 : 18} />}
             </ActionIcon>
           </Group>
         </Group>
       </AppShell.Header>
 
       <AppShell.Main>
-        <Container size="xl" py={isTinyScreen ? 'sm' : 'xl'} px={isTinyScreen ? 0 : undefined}>
+        <Container
+          size={isLargeScreen ? '90rem' : 'xl'}
+          py={isTinyScreen ? 'sm' : isLargeScreen ? '2rem' : 'xl'}
+          px={isTinyScreen ? 0 : undefined}
+        >
           <StepIndicator active={stepIndex} />
 
-          <Space h={isTinyScreen ? 'md' : 'xl'} />
+          <Space h={isTinyScreen ? 'md' : isLargeScreen ? '2rem' : 'xl'} />
 
           {error && (
             <>
               <Alert
-                icon={<IconAlertCircle size={18} />}
+                icon={<IconAlertCircle size={isLargeScreen ? 22 : 18} />}
                 title="Error"
                 color="red"
                 withCloseButton
@@ -201,7 +206,7 @@ export default function App() {
                   root: { marginLeft: isTinyScreen ? 0 : undefined, marginRight: isTinyScreen ? 0 : undefined },
                 }}
               >
-                <Text size={isTinyScreen ? 'sm' : 'md'}>{error}</Text>
+                <Text size={isTinyScreen ? 'sm' : isLargeScreen ? 'lg' : 'md'}>{error}</Text>
               </Alert>
               <Space h="md" />
             </>
@@ -227,7 +232,7 @@ export default function App() {
               <VirtualTable
                 headers={csvData.headers}
                 rows={csvData.rows}
-                maxHeight={isTinyScreen ? 300 : isSmallScreen ? 400 : 450}
+                maxHeight={isTinyScreen ? 300 : isSmallScreen ? 400 : isLargeScreen ? 600 : 450}
                 caption="Preview of uploaded data — no AI processing has been performed yet"
               />
               <Space h="md" />
@@ -246,7 +251,7 @@ export default function App() {
               <VirtualTable
                 headers={csvData.headers}
                 rows={csvData.rows.slice(0, 5)}
-                maxHeight={isTinyScreen ? 200 : 250}
+                maxHeight={isTinyScreen ? 200 : isLargeScreen ? 350 : 250}
                 caption="Processing — preview of first 5 rows"
               />
               <Space h="md" />
@@ -272,17 +277,17 @@ export default function App() {
               <VirtualTable
                 headers={result.output.headers}
                 rows={result.output.rows}
-                maxHeight={isTinyScreen ? 350 : isSmallScreen ? 450 : 500}
+                maxHeight={isTinyScreen ? 350 : isSmallScreen ? 450 : isLargeScreen ? 700 : 500}
                 caption="CRM-transformed records"
               />
               <Space h="md" />
               <Group justify="center">
                 <Button
                   variant="light"
-                  leftSection={<IconRefresh size={18} />}
+                  leftSection={<IconRefresh size={isLargeScreen ? 22 : 18} />}
                   onClick={handleReset}
                   fullWidth={isTinyScreen}
-                  size={isTinyScreen ? 'sm' : 'md'}
+                  size={isTinyScreen ? 'sm' : isLargeScreen ? 'lg' : 'md'}
                 >
                   Transform Another File
                 </Button>
