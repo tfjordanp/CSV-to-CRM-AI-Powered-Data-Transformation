@@ -3,7 +3,7 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "tsc",
-    "test": "tsx src/test.ts"
+    "test": "mocha"
   },
   "dependencies": {
     "@oh-my-pi/pi-ai": "^16.3.11",
@@ -11,7 +11,11 @@
     "csv-stringify": "^6.8.1"
   },
   "devDependencies": {
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.43",
+    "chai": "^6.2.2",
+    "mocha": "^11.7.6",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"
   }

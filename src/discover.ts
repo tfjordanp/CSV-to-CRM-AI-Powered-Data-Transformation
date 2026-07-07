@@ -1,5 +1,6 @@
 import type { CsvRow, ColumnFunctions, CrmColumn, CsvData } from './types.js';
 import { CRM_COLUMNS } from './types.js';
+import { sampleRows } from './csv-utils.js';
 
 /**
  * Build the prompt for the LLM to discover the schema mapping.
@@ -105,18 +106,7 @@ export async function discoverSchema(
   const { headers, rows } = csvData;
 
   // Sample rows: first N + random N from the rest
-  const samples: CsvRow[] = [];
-  for (let i = 0; i < Math.min(sampleFirstN, rows.length); i++) {
-    samples.push(rows[i]);
-  }
-  if (rows.length > sampleFirstN) {
-    const remaining = rows.slice(sampleFirstN);
-    const count = Math.min(sampleRandomN, remaining.length);
-    const shuffled = [...remaining].sort(() => Math.random() - 0.5);
-    for (let i = 0; i < count; i++) {
-      samples.push(shuffled[i]);
-    }
-  }
+  const samples = sampleRows(rows, sampleFirstN, sampleRandomN);
 
   const prompt = buildPrompt(headers, samples);
   const response = await llmPrompt(prompt);
