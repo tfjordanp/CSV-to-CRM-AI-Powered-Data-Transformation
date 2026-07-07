@@ -3,7 +3,17 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "tsc",
-    "test": "mocha"
+    "test": "mocha",
+    "cli": "npx tsx src/cli.ts",
+    "cli:help": "npx tsx src/cli.ts --help",
+    "cli:facebook": "npx tsx src/cli.ts test-data/input/01-facebook-leads.csv --show-sample",
+    "cli:google": "npx tsx src/cli.ts test-data/input/02-google-ads.csv --show-sample",
+    "cli:realestate": "npx tsx src/cli.ts test-data/input/03-real-estate-crm.csv --show-sample",
+    "cli:excel": "npx tsx src/cli.ts test-data/input/04-excel-sales-report.csv --show-sample",
+    "cli:marketing": "npx tsx src/cli.ts test-data/input/05-marketing-agency.csv --show-sample",
+    "cli:manual": "npx tsx src/cli.ts test-data/input/06-manual-spreadsheet.csv --show-sample",
+    "cli:edge": "npx tsx src/cli.ts test-data/input/07-edge-cases.csv --show-sample",
+    "cli:all": "npx tsx src/cli.ts test-data/input/01-facebook-leads.csv --show-sample && npx tsx src/cli.ts test-data/input/02-google-ads.csv --show-sample && npx tsx src/cli.ts test-data/input/03-real-estate-crm.csv --show-sample && npx tsx src/cli.ts test-data/input/04-excel-sales-report.csv --show-sample && npx tsx src/cli.ts test-data/input/05-marketing-agency.csv --show-sample && npx tsx src/cli.ts test-data/input/06-manual-spreadsheet.csv --show-sample && npx tsx src/cli.ts test-data/input/07-edge-cases.csv --show-sample"
   },
   "dependencies": {
     "@oh-my-pi/pi-ai": "^16.3.11",
