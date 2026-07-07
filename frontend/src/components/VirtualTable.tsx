@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useMemo } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   useReactTable,
@@ -6,7 +6,8 @@ import {
   flexRender,
   createColumnHelper,
 } from '@tanstack/react-table';
-import { Box, Table, Text } from '@mantine/core';
+import { Box, Table, Text, useMantineTheme } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import type { CsvRow } from '../types';
 
 interface VirtualTableProps {
@@ -23,15 +24,31 @@ export default function VirtualTable({
   caption,
 }: VirtualTableProps) {
   const tableContainerRef = useRef<HTMLDivElement>(null);
+  const theme = useMantineTheme();
+  const isSmallScreen = useMediaQuery('(max-width: 640px)');
+  const isTinyScreen = useMediaQuery('(max-width: 480px)');
 
   const columnHelper = createColumnHelper<CsvRow>();
 
-  const columns = headers.map((header) =>
-    columnHelper.accessor((row) => row[header] ?? '', {
-      id: header,
-      header,
-      cell: (info) => info.getValue(),
-    }),
+  // Responsive column widths: wider on large screens, narrower on small
+  const columnSize = useMemo(() => {
+    if (isTinyScreen) return 140;
+    if (isSmallScreen) return 180;
+    return 200;
+  }, [isSmallScreen, isTinyScreen]);
+
+  const columns = useMemo(
+    () =>
+      headers.map((header) =>
+        columnHelper.accessor((row) => row[header] ?? '', {
+          id: header,
+          header,
+          cell: (info) => info.getValue(),
+          size: columnSize,
+          minSize: isTinyScreen ? 100 : 120,
+        }),
+      ),
+    [headers, columnSize, isTinyScreen],
   );
 
   const table = useReactTable({
@@ -45,12 +62,19 @@ export default function VirtualTable({
   const rowVirtualizer = useVirtualizer({
     count: tableRows.length,
     getScrollElement: () => tableContainerRef.current,
-    estimateSize: () => 40,
-    overscan: 10,
+    estimateSize: () => (isTinyScreen ? 48 : 40),
+    overscan: isSmallScreen ? 5 : 10,
   });
 
   const totalSize = rowVirtualizer.getTotalSize();
   const virtualRows = rowVirtualizer.getVirtualItems();
+
+  // Compute total width from column sizing
+  const totalWidth = useMemo(() => {
+    const headerGroups = table.getHeaderGroups();
+    if (headerGroups.length === 0) return columns.length * columnSize;
+    return headerGroups[0].headers.reduce((sum, header) => sum + header.getSize(), 0);
+  }, [table, columns.length, columnSize]);
 
   return (
     <Box>
@@ -61,11 +85,14 @@ export default function VirtualTable({
       )}
       <Box
         ref={tableContainerRef}
+        className="table-scroll-container"
         style={{
           maxHeight,
           overflow: 'auto',
           border: '1px solid var(--mantine-color-default-border)',
           borderRadius: 'var(--mantine-radius-md)',
+          // On small screens, ensure the container fills available width
+          width: '100%',
         }}
       >
         <Table
@@ -74,9 +101,11 @@ export default function VirtualTable({
           withTableBorder={false}
           withRowBorders
           style={{
-            minWidth: headers.length * 150,
+            minWidth: isTinyScreen ? Math.min(totalWidth, 320) : totalWidth,
+            width: isTinyScreen ? '100%' : 'auto',
             borderCollapse: 'separate',
             borderSpacing: 0,
+            tableLayout: isTinyScreen ? 'auto' : 'fixed',
           }}
         >
           <thead
@@ -93,16 +122,19 @@ export default function VirtualTable({
                   <th
                     key={header.id}
                     style={{
-                      padding: '10px 12px',
+                      padding: isTinyScreen ? '8px 8px' : '10px 12px',
                       fontWeight: 600,
-                      fontSize: '13px',
+                      fontSize: isTinyScreen ? '11px' : '13px',
                       textTransform: 'uppercase',
                       letterSpacing: '0.5px',
                       borderBottom: '2px solid var(--mantine-color-default-border)',
-                      whiteSpace: 'nowrap',
+                      whiteSpace: isTinyScreen ? 'normal' : 'nowrap',
+                      wordBreak: isTinyScreen ? 'break-word' : 'normal',
                       position: 'sticky',
                       top: 0,
                       backgroundColor: 'var(--mantine-color-body)',
+                      width: header.column.getSize(),
+                      minWidth: header.column.columnDef.minSize,
                     }}
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
@@ -132,13 +164,15 @@ export default function VirtualTable({
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}
+                      className="table-cell"
                       style={{
-                        padding: '8px 12px',
-                        fontSize: '14px',
-                        maxWidth: 250,
+                        padding: isTinyScreen ? '6px 8px' : '8px 12px',
+                        fontSize: isTinyScreen ? '12px' : '14px',
+                        maxWidth: isTinyScreen ? 200 : 300,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
+                        whiteSpace: isTinyScreen ? 'normal' : 'nowrap',
+                        wordBreak: isTinyScreen ? 'break-word' : 'normal',
                       }}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -149,7 +183,11 @@ export default function VirtualTable({
             })}
             {/* Spacer row to make the scrollbar work correctly */}
             {virtualRows.length > 0 && (
-              <tr style={{ height: `${totalSize - (virtualRows[virtualRows.length - 1]?.end ?? 0)}px` }} />
+              <tr
+                style={{
+                  height: `${totalSize - (virtualRows[virtualRows.length - 1]?.end ?? 0)}px`,
+                }}
+              />
             )}
           </tbody>
         </Table>

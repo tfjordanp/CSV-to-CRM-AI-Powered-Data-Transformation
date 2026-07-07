@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Box, Text, Group, Center, Paper, useMantineTheme } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { IconUpload, IconFileTypeCsv, IconCheck } from '@tabler/icons-react';
 
 interface UploadZoneProps {
@@ -11,6 +12,7 @@ interface UploadZoneProps {
 
 export default function UploadZone({ onFileSelected, hasFile, fileName }: UploadZoneProps) {
   const theme = useMantineTheme();
+  const isTinyScreen = useMediaQuery('(max-width: 480px)');
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
@@ -41,19 +43,20 @@ export default function UploadZone({ onFileSelected, hasFile, fileName }: Upload
           backgroundColor: 'var(--mantine-color-teal-0)',
         }}
       >
-        <Group gap="md">
+        <Group gap={isTinyScreen ? 'xs' : 'md'} wrap="nowrap">
           <Center
             style={{
-              width: 48,
-              height: 48,
+              width: isTinyScreen ? 36 : 48,
+              height: isTinyScreen ? 36 : 48,
               borderRadius: 'var(--mantine-radius-md)',
               backgroundColor: 'var(--mantine-color-teal-1)',
+              flexShrink: 0,
             }}
           >
-            <IconCheck size={24} color="var(--mantine-color-teal-6)" />
+            <IconCheck size={isTinyScreen ? 18 : 24} color="var(--mantine-color-teal-6)" />
           </Center>
-          <Box style={{ flex: 1 }}>
-            <Text fw={600} size="md">
+          <Box style={{ flex: 1, minWidth: 0 }}>
+            <Text fw={600} size={isTinyScreen ? 'sm' : 'md'} truncate>
               {fileName || 'File selected'}
             </Text>
             <Text size="sm" c="dimmed">
@@ -86,9 +89,9 @@ export default function UploadZone({ onFileSelected, hasFile, fileName }: Upload
     >
       <input {...getInputProps()} />
       <Center>
-        <Box style={{ textAlign: 'center' }}>
+        <Box style={{ textAlign: 'center' }} py={isTinyScreen ? 'md' : undefined}>
           <IconUpload
-            size={48}
+            size={isTinyScreen ? 32 : 48}
             stroke={1.5}
             color={
               isDragReject
@@ -96,7 +99,7 @@ export default function UploadZone({ onFileSelected, hasFile, fileName }: Upload
                 : theme.colors.violet[6]
             }
           />
-          <Text fw={600} size="lg" mt="md">
+          <Text fw={600} size={isTinyScreen ? 'md' : 'lg'} mt="md">
             {isDragActive
               ? isDragReject
                 ? 'Invalid file type'

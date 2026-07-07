@@ -10,7 +10,9 @@ import {
   Space,
   Alert,
   Button,
+  useMantineTheme,
 } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { IconSun, IconMoon, IconRefresh, IconAlertCircle } from '@tabler/icons-react';
 import Papa from 'papaparse';
 import UploadZone from './components/UploadZone';
@@ -24,7 +26,10 @@ const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
 
 export default function App() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const theme = useMantineTheme();
   const isDark = colorScheme === 'dark';
+  const isSmallScreen = useMediaQuery('(max-width: 640px)');
+  const isTinyScreen = useMediaQuery('(max-width: 480px)');
 
   const [step, setStep] = useState<Step>('upload');
   const [csvData, setCsvData] = useState<CsvData | null>(null);
@@ -142,8 +147,8 @@ export default function App() {
 
   return (
     <AppShell
-      header={{ height: 60 }}
-      padding="md"
+      header={{ height: isTinyScreen ? 50 : 60 }}
+      padding={isTinyScreen ? 'xs' : isSmallScreen ? 'sm' : 'md'}
       styles={{
         main: {
           backgroundColor: 'var(--mantine-color-body)',
@@ -151,33 +156,38 @@ export default function App() {
       }}
     >
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Group gap="xs">
-            <Title order={4} style={{ fontFamily: 'monospace' }}>
+        <Group h="100%" px={isTinyScreen ? 'xs' : 'md'} justify="space-between" wrap="nowrap">
+          <Group gap={isTinyScreen ? 4 : 'xs'} wrap="nowrap">
+            <Title
+              order={isTinyScreen ? 5 : 4}
+              style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}
+            >
               CSV → CRM
             </Title>
-            <Text size="xs" c="dimmed">
-              AI-Powered Data Transformation
-            </Text>
+            {!isTinyScreen && (
+              <Text size="xs" c="dimmed" visibleFrom="sm">
+                AI-Powered Data Transformation
+              </Text>
+            )}
           </Group>
-          <Group gap="xs">
+          <Group gap={isTinyScreen ? 2 : 'xs'} wrap="nowrap">
             {step !== 'upload' && (
-              <ActionIcon variant="subtle" onClick={handleReset} title="Start over">
-                <IconRefresh size={18} />
+              <ActionIcon variant="subtle" onClick={handleReset} title="Start over" size={isTinyScreen ? 'sm' : 'md'}>
+                <IconRefresh size={isTinyScreen ? 16 : 18} />
               </ActionIcon>
             )}
-            <ActionIcon variant="subtle" onClick={() => toggleColorScheme()} title="Toggle theme">
-              {isDark ? <IconSun size={18} /> : <IconMoon size={18} />}
+            <ActionIcon variant="subtle" onClick={() => toggleColorScheme()} title="Toggle theme" size={isTinyScreen ? 'sm' : 'md'}>
+              {isDark ? <IconSun size={isTinyScreen ? 16 : 18} /> : <IconMoon size={isTinyScreen ? 16 : 18} />}
             </ActionIcon>
           </Group>
         </Group>
       </AppShell.Header>
 
       <AppShell.Main>
-        <Container size="xl" py="xl">
+        <Container size="xl" py={isTinyScreen ? 'sm' : 'xl'} px={isTinyScreen ? 0 : undefined}>
           <StepIndicator active={stepIndex} />
 
-          <Space h="xl" />
+          <Space h={isTinyScreen ? 'md' : 'xl'} />
 
           {error && (
             <>
@@ -187,8 +197,11 @@ export default function App() {
                 color="red"
                 withCloseButton
                 onClose={() => setError(null)}
+                styles={{
+                  root: { marginLeft: isTinyScreen ? 0 : undefined, marginRight: isTinyScreen ? 0 : undefined },
+                }}
               >
-                {error}
+                <Text size={isTinyScreen ? 'sm' : 'md'}>{error}</Text>
               </Alert>
               <Space h="md" />
             </>
@@ -214,7 +227,7 @@ export default function App() {
               <VirtualTable
                 headers={csvData.headers}
                 rows={csvData.rows}
-                maxHeight={450}
+                maxHeight={isTinyScreen ? 300 : isSmallScreen ? 400 : 450}
                 caption="Preview of uploaded data — no AI processing has been performed yet"
               />
               <Space h="md" />
@@ -233,7 +246,7 @@ export default function App() {
               <VirtualTable
                 headers={csvData.headers}
                 rows={csvData.rows.slice(0, 5)}
-                maxHeight={250}
+                maxHeight={isTinyScreen ? 200 : 250}
                 caption="Processing — preview of first 5 rows"
               />
               <Space h="md" />
@@ -259,7 +272,7 @@ export default function App() {
               <VirtualTable
                 headers={result.output.headers}
                 rows={result.output.rows}
-                maxHeight={500}
+                maxHeight={isTinyScreen ? 350 : isSmallScreen ? 450 : 500}
                 caption="CRM-transformed records"
               />
               <Space h="md" />
@@ -268,6 +281,8 @@ export default function App() {
                   variant="light"
                   leftSection={<IconRefresh size={18} />}
                   onClick={handleReset}
+                  fullWidth={isTinyScreen}
+                  size={isTinyScreen ? 'sm' : 'md'}
                 >
                   Transform Another File
                 </Button>

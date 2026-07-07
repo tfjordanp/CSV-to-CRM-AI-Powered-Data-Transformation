@@ -21,3 +21,50 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* ─── Responsive table helpers ─────────────────────────────────── */
+
+/* On very small screens, allow table cells to wrap */
+@media (max-width: 480px) {
+  .table-cell {
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+}
+
+/* ─── Responsive container tweaks ──────────────────────────────── */
+
+/* Ensure the app shell main area doesn't overflow on small screens */
+.mantine-AppShell-main {
+  overflow-x: hidden;
+}
+
+/* ─── Scrollbar styling ────────────────────────────────────────── */
+
+/* Thin, styled scrollbars for the table container */
+.table-scroll-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+  background: var(--mantine-color-gray-5);
+  border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: var(--mantine-color-gray-6);
+}
+
+/* Dark mode scrollbar */
+[data-mantine-color-scheme='dark'] .table-scroll-container::-webkit-scrollbar-thumb {
+  background: var(--mantine-color-dark-3);
+}
+
+[data-mantine-color-scheme='dark'] .table-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: var(--mantine-color-dark-2);
+}
