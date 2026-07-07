@@ -125,7 +125,7 @@ npm run server
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `VITE_API_BASE` | No | `http://localhost:3000` | Backend API URL |
+| `VITE_API_BASE` | No | (empty — relative URLs) | Backend API URL. Leave empty when frontend is served by the same origin (Express in production, Vite proxy in dev). Set to an absolute URL only if the backend is on a different origin. |
 
 ## Usage
 

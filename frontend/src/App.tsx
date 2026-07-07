@@ -22,7 +22,10 @@ import ConfirmBar from './components/ConfirmBar';
 import StatsCard from './components/StatsCard';
 import type { CsvData, TransformResponse, Step } from './types';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
+// Use relative URLs by default (works when frontend is served by the same origin,
+// e.g. Express server in production, or Vite proxy in development).
+// Override with VITE_API_BASE env var if the backend is on a different origin.
+const API_BASE = import.meta.env.VITE_API_BASE || '';
 
 export default function App() {
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
