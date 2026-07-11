@@ -54,3 +54,8 @@ Copy `frontend/.env.example` to `frontend/.env` to customize.
 | 481–640px | Reduced padding, smaller table heights |
 | 641–1439px | Standard desktop layout |
 | ≥1440px | Scaled-up UI with wider columns, larger fonts, more spacing |
+
+
+
+IMPROVEMENTS:
+- Manipulate CSV files in streaming fashion inorder to deal with huge CSV files that cannot properly fit in memory.
